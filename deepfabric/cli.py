@@ -1202,6 +1202,15 @@ def _display_token_usage(report: dict) -> None:
 )
 @click.option("--verbose", is_flag=True, help="Trace every prompt instead of the first per stage.")
 @click.option(
+    "--run-report",
+    type=click.Path(dir_okay=False),
+    is_flag=False,
+    flag_value="",
+    default=None,
+    metavar="[PATH]",
+    help="Save run metrics and token usage (default: <output-stem>.report.json beside the dataset).",
+)
+@click.option(
     "--dry-run",
     is_flag=True,
     help="Preview prompts with placeholders; do not call models or generate output assets.",
