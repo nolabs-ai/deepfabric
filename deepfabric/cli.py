@@ -1194,27 +1194,6 @@ def _display_token_usage(report: dict) -> None:
     is_flag=True,
     help="Preview prompts with placeholders; do not call models or generate output assets.",
 )
-@click.option("--trace-prompt", is_flag=True, help="Record prompts to a JSONL file.")
-@click.option(
-    "--trace-prompt-file",
-    type=click.Path(dir_okay=False),
-    help="Trace file (requires --trace-prompt).",
-)
-@click.option("--verbose", is_flag=True, help="Trace every prompt instead of the first per stage.")
-@click.option(
-    "--run-report",
-    type=click.Path(dir_okay=False),
-    is_flag=False,
-    flag_value="",
-    default=None,
-    metavar="[PATH]",
-    help="Save run metrics and token usage (default: <output-stem>.report.json beside the dataset).",
-)
-@click.option(
-    "--dry-run",
-    is_flag=True,
-    help="Preview prompts with placeholders; do not call models or generate output assets.",
-)
 def generate(  # noqa: PLR0913
     config_file: str | None,
     output_system_prompt: str | None = None,
