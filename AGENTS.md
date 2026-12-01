@@ -13,7 +13,6 @@ DeepFabric is a Python library for generating synthetic datasets using LLM provi
 ## Development Commands
 
 ### Package Management
-
 - `uv sync --all-extras` - Install all dependencies including dev tools
 - `make install` - Same as above via Makefile
 
@@ -42,7 +41,6 @@ DeepFabric is a Python library for generating synthetic datasets using LLM provi
 ## Core Architecture
 
 ### Configuration System
-
 - YAML-based configuration with direct system prompt specification
 - CLI supports extensive parameter overrides
 
