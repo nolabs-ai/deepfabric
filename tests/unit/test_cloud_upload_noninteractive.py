@@ -33,10 +33,34 @@ def upload_after_save(dataset, graph):
     click.echo(f"upload result: {result}")
 
 
+@click.command()
+@click.option("--dataset")
+@click.option("--graph")
+@click.pass_context
+def upload_after_save_with_host_stdin(ctx, dataset, graph):
+    """The same step in a host that replaced sys.stdin with its own object (ctx.obj)."""
+    with patch.object(sys, "stdin", ctx.obj):
+        ctx.invoke(upload_after_save, dataset=dataset, graph=graph)
+
+
 def closed_stream():
     stream = io.StringIO()
     stream.close()
     return stream
+
+
+class StreamWithoutIsatty:
+    """Minimal host stream that only supports reading."""
+
+    def readline(self):
+        return ""
+
+
+class StreamWithFailingIsatty(StreamWithoutIsatty):
+    """Host stream whose descriptor is unusable."""
+
+    def isatty(self):
+        raise OSError(9, "Bad file descriptor")
 
 
 class TestHandleCloudUploadWithoutTerminal:
@@ -86,3 +110,27 @@ class TestHandleCloudUploadWithoutTerminal:
         prompt.assert_not_called()
         confirm.assert_not_called()
         auth.assert_not_called()
+
+    @pytest.mark.parametrize(
+        "stdin",
+        [StreamWithoutIsatty(), StreamWithFailingIsatty()],
+        ids=["no-isatty", "isatty-raises-oserror"],
+    )
+    def test_stdin_that_cannot_report_a_terminal_skips_upload(self, outputs, stdin):
+        """Test that a host stream with no usable isatty() counts as no terminal."""
+        args = ["--dataset", outputs["dataset"], "--graph", outputs["graph"]]
+
+        with (
+            patch("deepfabric.cloud_upload.ensure_authenticated", return_value=True) as auth,
+            patch("deepfabric.cloud_upload.upload_dataset") as upload_dataset,
+            patch("deepfabric.cloud_upload.upload_topic_graph") as upload_graph,
+        ):
+            result = CliRunner().invoke(upload_after_save_with_host_stdin, args, obj=stdin)
+
+        assert result.exit_code == 0, f"{result.exception!r}\n{result.output}"
+        assert "Skipping cloud upload" in result.output
+        assert "Choice" not in result.output
+        assert "upload result: None" in result.output
+        auth.assert_not_called()
+        upload_dataset.assert_not_called()
+        upload_graph.assert_not_called()

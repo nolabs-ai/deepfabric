@@ -727,7 +727,7 @@ def _stdin_is_terminal() -> bool:
     """Return True when stdin is a terminal that can answer a prompt."""
     try:
         return sys.stdin is not None and sys.stdin.isatty()
-    except ValueError:  # stdin is already closed
+    except (AttributeError, OSError, ValueError):  # closed, or a host stream without isatty()
         return False
 
 
