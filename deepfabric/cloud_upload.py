@@ -782,10 +782,7 @@ def handle_cloud_upload(  # noqa: PLR0911
 
         if not _stdin_is_terminal():
             # Nobody can answer the prompts (CI, pipe, closed stdin): never upload by default.
-            tui.info(
-                "Skipping cloud upload: stdin is not a terminal. "
-                "Pass --cloud-upload to upload without prompts."
-            )
+            tui.info("Skipping cloud upload: stdin is not a terminal.")
             return None
 
         # Visual separator and header
