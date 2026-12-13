@@ -1857,7 +1857,7 @@ def visualize(graph_file: str, output: str) -> None:
     """Visualize a topic graph as an SVG file."""
     try:
         # Load the graph
-        with open(graph_file) as f:
+        with open(graph_file, encoding="utf-8") as f:
             import json  # noqa: PLC0415
 
             graph_data = json.load(f)

@@ -234,7 +234,7 @@ class Evaluator:
                 raise FileNotFoundError(msg)
 
             samples = []
-            with dataset_path.open() as f:
+            with dataset_path.open(encoding="utf-8") as f:
                 for line_num, line in enumerate(f, 1):
                     try:
                         sample = json.loads(line.strip())

@@ -237,7 +237,7 @@ def upload_dataset(
 
     # Read and parse the JSONL file
     samples = []
-    with open(dataset_path) as f:
+    with open(dataset_path, encoding="utf-8") as f:
         for line_num, raw_line in enumerate(f, 1):
             content = raw_line.strip()
             if not content:
@@ -309,7 +309,7 @@ def upload_topic_graph(
         slug = re.sub(r"-+", "-", slug).strip("-")
 
     # Read the graph file
-    with open(graph_path) as f:
+    with open(graph_path, encoding="utf-8") as f:
         graph_content = f.read()
 
     # Build metadata

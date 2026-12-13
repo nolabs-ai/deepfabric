@@ -160,7 +160,7 @@ def read_topic_tree_from_jsonl(file_path: str) -> list[dict]:
         list[dict]: The topic tree.
     """
     topic_tree = []
-    with open(file_path) as file:
+    with open(file_path, encoding="utf-8") as file:
         for line in file:
             topic_tree.append(json.loads(line.strip()))
 

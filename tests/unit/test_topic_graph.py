@@ -1,6 +1,9 @@
 import asyncio
 import hashlib
 import json
+import os
+import subprocess
+import sys
 import tempfile
 import uuid as uuid_module
 
@@ -798,3 +801,67 @@ class TestIntegration:
             assert any(child.id == 0 for child in loaded_b.children)
         finally:
             Path(temp_path).unlink()
+
+
+def _run_under_legacy_locale(code: str, *args: str) -> str:
+    """Run code in a fresh interpreter whose default text encoding is not UTF-8.
+
+    This is what open() without an explicit encoding sees on Windows (cp1252) and
+    under LC_ALL=C on POSIX.
+    """
+    env = {
+        **os.environ,
+        "PYTHONUTF8": "0",
+        "PYTHONCOERCECLOCALE": "0",
+        "PYTHONIOENCODING": "utf-8",
+        "LC_ALL": "C",
+    }
+    result = subprocess.run(  # noqa: S603
+        [sys.executable, "-c", code, *args],
+        env=env,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    return result.stdout
+
+
+def test_graph_save_and_load_keep_non_ascii_topics_under_legacy_locale(tmp_path):
+    """Arabic topics from a graph run crashed Graph.save on Windows (cp1252 default encoding)."""
+    code = """
+import json, sys
+from unittest.mock import patch
+from deepfabric.graph import Graph
+
+params = {"topic_prompt": "root", "provider": "openai", "model_name": "m", "degree": 2, "depth": 1}
+with patch("deepfabric.graph.LLMClient"):
+    graph = Graph(**params)
+    child = graph.add_node("الذكاء الاصطناعي")
+    graph.add_edge(0, child.id)
+    graph.save(sys.argv[1])
+    loaded = Graph.from_json(sys.argv[1], params)
+print(json.dumps([node.topic for node in loaded.nodes.values()], ensure_ascii=False))
+"""
+    out = _run_under_legacy_locale(code, str(tmp_path / "graph.json"))
+    assert json.loads(out) == ["root", "الذكاء الاصطناعي"]
+    saved = (tmp_path / "graph.json").read_bytes().decode("utf-8")
+    assert "الذكاء الاصطناعي" in saved
+
+
+def test_read_topic_tree_from_jsonl_decodes_utf8_under_legacy_locale(tmp_path):
+    """A topic tree file written as UTF-8 with Arabic paths must load regardless of locale."""
+    path = tmp_path / "tree.jsonl"
+    path.write_bytes(
+        json.dumps({"path": ["root", "الذكاء الاصطناعي"]}, ensure_ascii=False).encode("utf-8")
+        + b"\n"
+    )
+    code = """
+import json, sys
+from deepfabric.utils import read_topic_tree_from_jsonl
+
+print(json.dumps(read_topic_tree_from_jsonl(sys.argv[1]), ensure_ascii=False))
+"""
+    out = _run_under_legacy_locale(code, str(path))
+    assert json.loads(out) == [{"path": ["root", "الذكاء الاصطناعي"]}]
