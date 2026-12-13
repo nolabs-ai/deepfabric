@@ -12,6 +12,7 @@ from click.testing import CliRunner
 
 from deepfabric.cli import cli
 from deepfabric.dataset_manager import DatasetSaveResult
+from deepfabric.exceptions import ProviderBlockedError
 from deepfabric.llm.token_usage import record_usage
 from deepfabric.run_report import RunReport
 from tests.component.test_run_report import make_engine, topics
@@ -132,3 +133,33 @@ def test_real_checkpoint_accounting_report_handoff(tmp_path, report_mode):
         assert tracker_snapshots[0]["cumulative"]["requests"] == 5
     else:
         assert not report_path.exists()
+
+
+def test_provider_stop_is_nonzero_retains_checkpoint_and_reports_stopped(tmp_path):
+    engine = FakeEngine(0)
+    report_path = tmp_path / "run-report.json"
+    error = ProviderBlockedError(
+        "Generation stopped: openai HTTP 429: Credit balance exhausted. "
+        "Check the provider error, then rerun the same command with --resume."
+    )
+    with (
+        patch("deepfabric.cli.check_for_updates"),
+        patch("deepfabric.cli._validate_api_keys"),
+        patch("deepfabric.cli._initialize_topic_model", return_value=object()),
+        patch("deepfabric.cli.DataSetGenerator", return_value=engine),
+        patch("deepfabric.cli.create_dataset", side_effect=error),
+        patch("deepfabric.cli.save_dataset") as save,
+        patch("deepfabric.cli.trace"),
+        patch("deepfabric.cli._trigger_cloud_upload") as upload,
+    ):
+        result = CliRunner().invoke(
+            cli, ["generate", str(config_file(tmp_path)), "--run-report", str(report_path)]
+        )
+    assert result.exit_code == 1, result.output
+    assert "Credit balance exhausted" in result.output
+    assert "--resume" in result.output
+    assert "Unexpected error" not in result.output
+    assert not engine.cleared
+    save.assert_not_called()
+    upload.assert_not_called()
+    assert json.loads(report_path.read_text())["status"] == "stopped"
