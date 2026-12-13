@@ -11,6 +11,7 @@ import contextlib
 import json
 import os
 import re
+import sys
 import time
 
 from collections.abc import Callable
@@ -722,6 +723,14 @@ def _perform_upload(
     return None
 
 
+def _stdin_is_terminal() -> bool:
+    """Return True when stdin is a terminal that can answer a prompt."""
+    try:
+        return sys.stdin is not None and sys.stdin.isatty()
+    except (AttributeError, OSError, ValueError):  # closed, or a host stream without isatty()
+        return False
+
+
 def handle_cloud_upload(  # noqa: PLR0911
     dataset_path: str | None = None,
     graph_path: str | None = None,
@@ -734,7 +743,7 @@ def handle_cloud_upload(  # noqa: PLR0911
         dataset_path: Path to dataset JSONL file (or None)
         graph_path: Path to topic graph JSON file (or None)
         cloud_upload_flag: Upload mode for headless operation:
-            - None: Interactive mode with prompts
+            - None: Interactive mode with prompts; skipped when stdin is not a terminal
             - "all": Upload both dataset and graph
             - "dataset": Upload dataset only
             - "graph": Upload graph only
@@ -769,6 +778,11 @@ def handle_cloud_upload(  # noqa: PLR0911
         has_graph = graph_path and Path(graph_path).exists()
 
         if not has_dataset and not has_graph:
+            return None
+
+        if not _stdin_is_terminal():
+            # Nobody can answer the prompts (CI, pipe, closed stdin): never upload by default.
+            tui.info("Skipping cloud upload: stdin is not a terminal.")
             return None
 
         # Visual separator and header
