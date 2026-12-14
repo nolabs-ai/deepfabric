@@ -261,6 +261,7 @@ def test_prepare_two_sources(changelog, tmp_path, fake_github, monkeypatch, caps
     create = calls[1]
     assert create[:3] == ["release", "create", TAG]
     assert "--draft" in create and "--verify-tag" in create
+    assert create[create.index("--title") + 1] == TAG
     assert ("--notes-file" in create) == curated
     assert ("--generate-notes" in create) != curated
     assert URL in summary.read_text()

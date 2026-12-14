@@ -54,7 +54,17 @@ def prepare(repository: str, tag: str, changelog: Path, output: Path) -> str:
     result = write_extraction(changelog, tag, output)
     if result.status == "invalid":
         raise ReleaseError(result.reason)
-    arguments = ["release", "create", tag, "--repo", repository, "--verify-tag", "--draft"]
+    arguments = [
+        "release",
+        "create",
+        tag,
+        "--repo",
+        repository,
+        "--verify-tag",
+        "--draft",
+        "--title",
+        tag,
+    ]
     if result.status == "available":
         source = "curated changelog"
         arguments.extend(["--notes-file", str(output)])
