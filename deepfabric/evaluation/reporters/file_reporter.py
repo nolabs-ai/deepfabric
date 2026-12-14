@@ -48,7 +48,7 @@ class FileReporter(BaseReporter):
         path = Path(output_path)
         path.parent.mkdir(parents=True, exist_ok=True)
 
-        with path.open("w") as f:
+        with path.open("w", encoding="utf-8") as f:
             f.write(result.model_dump_json(indent=2))
 
         console.print(f"[green]Results saved to {path}[/green]")

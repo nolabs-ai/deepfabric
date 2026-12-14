@@ -412,20 +412,20 @@ class Graph(TopicModel):
         from pathlib import Path  # noqa: PLC0415
 
         Path(save_path).parent.mkdir(parents=True, exist_ok=True)
-        with open(save_path, "w") as f:
+        with open(save_path, "w", encoding="utf-8") as f:
             f.write(self.to_json())
 
         # Save failed generations if any
         if self.failed_generations:
             failed_path = save_path.replace(".json", "_failed.jsonl")
-            with open(failed_path, "w") as f:
+            with open(failed_path, "w", encoding="utf-8") as f:
                 for failed in self.failed_generations:
                     f.write(json.dumps({"failed_generation": failed}) + "\n")
 
     @classmethod
     def from_json(cls, json_path: str, params: dict) -> "Graph":
         """Load a topic graph from a JSON file."""
-        with open(json_path) as f:
+        with open(json_path, encoding="utf-8") as f:
             data = json.load(f)
 
         graph_model = GraphModel(**data)
@@ -472,7 +472,7 @@ class Graph(TopicModel):
         graph = cls.from_json(json_path, params)
 
         # Restore original metadata so save() preserves provenance
-        with open(json_path) as f:
+        with open(json_path, encoding="utf-8") as f:
             raw = json.load(f)
         file_meta = raw.get("metadata") or {}
         if file_meta.get("provider"):

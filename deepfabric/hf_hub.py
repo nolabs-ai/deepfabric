@@ -59,7 +59,7 @@ class HFUploader:
         needs_cleaning = False
         samples = []
 
-        with open(jsonl_file_path) as f:
+        with open(jsonl_file_path, encoding="utf-8") as f:
             for line in f:
                 if not line.strip():
                     continue
