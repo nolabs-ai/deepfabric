@@ -182,7 +182,7 @@ class KaggleUploader:
                 # Create dataset metadata
                 metadata = self.create_dataset_metadata(dataset_handle, tags, description)
                 metadata_path = tmpdir_path / "dataset-metadata.json"
-                with open(metadata_path, "w") as f:
+                with open(metadata_path, "w", encoding="utf-8") as f:
                     json.dump(metadata, f, indent=2)
 
                 # Upload the dataset using kagglehub

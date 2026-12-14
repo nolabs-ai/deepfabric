@@ -470,14 +470,14 @@ class Tree(TopicModel):
         from pathlib import Path  # noqa: PLC0415
 
         Path(save_path).parent.mkdir(parents=True, exist_ok=True)
-        with open(save_path, "w") as f:
+        with open(save_path, "w", encoding="utf-8") as f:
             for path in self.tree_paths:
                 f.write(json.dumps({"path": path}) + "\n")
 
         # Save failed generations if any
         if self.failed_generations:
             failed_path = save_path.replace(".jsonl", "_failed.jsonl")
-            with open(failed_path, "w") as f:
+            with open(failed_path, "w", encoding="utf-8") as f:
                 for failed in self.failed_generations:
                     f.write(json.dumps({"failed_generation": failed}) + "\n")
 

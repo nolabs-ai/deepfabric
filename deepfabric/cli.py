@@ -2571,7 +2571,7 @@ def checkpoint_status(config_file: str) -> None:
 
     # Load and display checkpoint metadata
     try:
-        with open(metadata_path) as f:
+        with open(metadata_path, encoding="utf-8") as f:
             metadata = json.load(f)
     except Exception as e:
         tui.error(f"Failed to read checkpoint metadata: {e}")
@@ -2580,14 +2580,14 @@ def checkpoint_status(config_file: str) -> None:
     # Count samples in checkpoint file
     checkpoint_sample_count = 0
     if samples_path.exists():
-        with open(samples_path) as f:
+        with open(samples_path, encoding="utf-8") as f:
             checkpoint_sample_count = sum(1 for line in f if line.strip())
 
     # Count failures
     checkpoint_failures = 0
     failure_details = []
     if failures_path.exists():
-        with open(failures_path) as f:
+        with open(failures_path, encoding="utf-8") as f:
             for raw_line in f:
                 stripped = raw_line.strip()
                 if stripped:

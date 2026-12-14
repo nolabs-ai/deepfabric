@@ -745,7 +745,7 @@ def _strip_nulls(obj: Any) -> Any:
 def _save_jsonl_without_nulls(dataset: HFDataset, save_path: str) -> None:
     """Save HF Dataset to JSONL, stripping null values injected by Arrow schema."""
     Path(save_path).parent.mkdir(parents=True, exist_ok=True)
-    with open(save_path, "w") as f:
+    with open(save_path, "w", encoding="utf-8") as f:
         for row in dataset:
             cleaned = _strip_nulls(dict(row))
             f.write(json.dumps(cleaned, separators=(",", ":")) + "\n")
