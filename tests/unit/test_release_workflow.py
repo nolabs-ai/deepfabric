@@ -340,6 +340,26 @@ def test_backfill_older_release_goes_after_newer_section():
     assert result.index("## [2.0.0]") < result.index("## [1.2.3]") < result.index("[2.0.0]:")
 
 
+def test_backfill_orders_same_day_versions(capsys):
+    text = "# Changelog\n\n## [2.0.0] - 2026-12-07\n\n- Newer notes.\n"
+    result = backfill_cli.backfill(text, TAG, "2026-12-07T23:45:00Z", "- Older notes.", URL)
+    assert result.index("## [2.0.0]") < result.index("## [1.2.3]")
+    assert "review their order" in capsys.readouterr().err
+
+
+def test_backfill_orders_same_day_newer_version_before_older():
+    text = "# Changelog\n\n## [1.0.0] - 2026-12-07\n\n- Older notes.\n"
+    result = backfill_cli.backfill(text, TAG, "2026-12-07T23:45:00Z", "- Newer notes.", URL)
+    assert result.index("## [1.2.3]") < result.index("## [1.0.0]")
+
+
+def test_backfill_warns_when_same_day_versions_cannot_be_compared(capsys):
+    text = "# Changelog\n\n## [1.2.3-release-test.1] - 2026-12-07\n\n- Notes.\n"
+    result = backfill_cli.backfill(text, TAG, "2026-12-07T23:45:00Z", "- Notes.\n", URL)
+    assert result.index("## [1.2.3-release-test.1]") < result.index("## [1.2.3]")
+    assert "cannot be compared" in capsys.readouterr().err
+
+
 def test_backfill_preserves_fenced_headings_and_date():
     body = "## What's Changed\n\n```bash\n## literal\npython migrate.py\n```\n"
     result = backfill_cli.backfill("", TAG, "2026-12-08T00:30:00+01:00", body, URL)

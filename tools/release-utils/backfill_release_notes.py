@@ -20,6 +20,7 @@ from changelog_utils import (
     section_end,
     validate_release_heading,
 )
+from packaging.version import InvalidVersion, Version
 from release_github import ReleaseError, release_details, validate_repository
 
 
@@ -71,12 +72,39 @@ def backfill(text: str, tag: str, published_at: str, body: str, url: str) -> str
     dates = [date for _, date in releases]
     if dates != sorted(dates, reverse=True):
         raise ValueError("Existing release dates are not in reverse chronological order")
+    same_day_versions = {}
+    if date in dates:
+        print("Warning: releases share a publication date; review their order.", file=sys.stderr)
+        try:
+            new_version = Version(version)
+            same_day_versions = {
+                heading.line: Version(heading_version(heading))
+                for heading, existing_date in releases
+                if existing_date == date
+            }
+        except InvalidVersion:
+            print(
+                "Warning: versions cannot be compared; placing the release after same-day entries.",
+                file=sys.stderr,
+            )
+            same_day_versions = {}
     if unreleased and releases and unreleased[0].line > releases[0][0].line:
         raise ValueError("Unreleased must precede released versions")
     if not text.strip():
         text = "# Changelog\n\n## [Unreleased]\n\n"
         document = parse_document(text)
-    insertion = next((h.line for h, existing_date in releases if existing_date <= date), None)
+    insertion = None
+    for heading, existing_date in releases:
+        if existing_date < date:
+            insertion = heading.line
+            break
+        if (
+            existing_date == date
+            and same_day_versions
+            and new_version > same_day_versions[heading.line]
+        ):
+            insertion = heading.line
+            break
     if insertion is None:
         if releases:
             insertion = section_end(document, releases[-1][0])

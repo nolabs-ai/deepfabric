@@ -73,8 +73,9 @@ python tools/release-utils/backfill_release_notes.py v1.2.3 --repo OWNER/REPO
 ```
 
 The script preserves existing entries and refuses duplicate versions, ambiguous
-ordering, and unclosed fences. Authenticated GitHub CLI (`gh`) with read access
-is required.
+date ordering, and unclosed fences. For releases on the same date, it uses version
+order where possible and warns you to review the result. Authenticated GitHub CLI
+(`gh`) with read access and the project's Python dependencies are required.
 
 Review headings, comparison links, and any overlap with `Unreleased`, then commit
 the result through a separate PR. Backfill does not change the published tag.
