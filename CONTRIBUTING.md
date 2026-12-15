@@ -165,6 +165,12 @@ Example:
 git commit -m "feat: add dataset validation pipeline"
 ```
 
+For significant changes, add a concise entry under `Unreleased` in
+[CHANGELOG.md](./CHANGELOG.md), using the relevant category. Record changes in
+behavior, especially breaking changes, and include migration guidance where needed.
+We strongly recommend following the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
+categories.
+
 ## Documentation
 
 ### 1. Install documentation dependencies
@@ -264,3 +270,8 @@ mkdocs build
 uv run mkdocs build
 ```
 </details>
+
+## Release maintenance
+
+See [Preparing a release](./RELEASING.md) for draft
+preparation and changelog backfill.

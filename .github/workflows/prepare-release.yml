@@ -1,0 +1,55 @@
+name: Prepare Draft Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Release tag
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: prepare-release-${{ inputs.release_tag }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    env:
+      RELEASE_TAG: ${{ inputs.release_tag }}
+      RELEASE_REPOSITORY: ${{ github.repository }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check out release tooling
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v5
+        with:
+          path: release-tooling
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v6
+        with:
+          python-version: '3.12'
+
+      - name: Validate tag input
+        working-directory: release-tooling
+        run: |
+          python -c 'import os, sys; sys.path.insert(0, "tools/release-utils"); from changelog_utils import normalize_tag; normalize_tag(os.environ["RELEASE_TAG"])'
+
+      - name: Check out the existing release tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v5
+        with:
+          ref: refs/tags/${{ inputs.release_tag }}
+          path: release-source
+          persist-credentials: false
+
+      - name: Prepare draft from the tagged changelog
+        run: |
+          python release-tooling/tools/release-utils/prepare_release.py \
+            --repo "$RELEASE_REPOSITORY" \
+            --tag "$RELEASE_TAG" \
+            --changelog release-source/CHANGELOG.md \
+            --output "$RUNNER_TEMP/release-notes.md"
