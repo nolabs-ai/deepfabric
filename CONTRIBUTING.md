@@ -4,7 +4,7 @@ Thank you for considering contributing to [deepfabric](https://github.com/nolabs
 
 When contributing, please first discuss the change you wish to make via [issue](https://github.com/nolabs-ai/deepfabric/issues), [email](mailto:hello@alwaysfurther.ai), or any other method with the owners of this repository before making a change.
 
-Note that we have a [Code of Conduct](CODE_OF_CONDUCT.md), please follow it in all your interactions with the project.
+Note that we have a [Code of Conduct](./CODE_OF_CONDUCT.md), please follow it in all your interactions with the project.
 
 ## Setup
 
@@ -166,7 +166,7 @@ git commit -m "feat: add dataset validation pipeline"
 ```
 
 For significant changes, add a concise entry under `Unreleased` in
-[CHANGELOG.md](CHANGELOG.md), using the relevant category. Record changes in
+[CHANGELOG.md](./CHANGELOG.md), using the relevant category. Record changes in
 behavior, especially breaking changes, and include migration guidance where needed.
 We strongly recommend following the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 categories.
@@ -273,5 +273,5 @@ uv run mkdocs build
 
 ## Release maintenance
 
-See [Preparing a release](RELEASING.md) for draft
+See [Preparing a release](./RELEASING.md) for draft
 preparation and changelog backfill.

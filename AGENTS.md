@@ -39,7 +39,7 @@ DeepFabric is a Python library for generating synthetic datasets using LLM provi
 - `make build` - Clean, test, and build package
 - `make clean` - Remove build artifacts and cache files
 - `make all` - Clean, install, format, lint, run offline/integration tests, scan security, and build
-- See [RELEASING.md](RELEASING.md) for changelog, draft release, publication, and backfill procedures.
+- See [RELEASING.md](./RELEASING.md) for changelog, draft release, publication, and backfill procedures.
 
 ## Core Architecture
 
