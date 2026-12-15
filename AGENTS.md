@@ -16,6 +16,7 @@ DeepFabric is a Python library for generating synthetic datasets using LLM provi
 
 - `uv sync --all-extras` - Install all dependencies including dev tools
 - `make install` - Same as above via Makefile
+- Do not include `uv.lock` changes in commits unless the user explicitly requests them. Commands may update it locally; review the staged files before committing.
 
 ### Code Quality
 
@@ -38,6 +39,7 @@ DeepFabric is a Python library for generating synthetic datasets using LLM provi
 - `make build` - Clean, test, and build package
 - `make clean` - Remove build artifacts and cache files
 - `make all` - Clean, install, format, lint, run offline/integration tests, scan security, and build
+- See [RELEASING.md](RELEASING.md) for changelog, draft release, publication, and backfill procedures.
 
 ## Core Architecture
 
