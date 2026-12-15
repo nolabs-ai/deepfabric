@@ -1,8 +1,8 @@
 # Changelog
 
-## [Unreleased]
+## Unreleased
 
-Generation, checkpoint, and reporting changes were delivered in [#683](https://github.com/nolabs-ai/deepfabric/pull/683) and [#686](https://github.com/nolabs-ai/deepfabric/pull/686).
+The main generation, checkpoint, and reporting changes were delivered in [#683](https://github.com/nolabs-ai/deepfabric/pull/683) and [#686](https://github.com/nolabs-ai/deepfabric/pull/686).
 
 ### Added
 
@@ -24,6 +24,12 @@ Generation, checkpoint, and reporting changes were delivered in [#683](https://g
 - Automatic numeric suffixes (`_1`, `_2`, etc.) for output files when filenames are already in use. Failure exports, run reports, and prompt traces use this by default without prompting.
 - `--overwrite` to replace existing topic and dataset files on successful save without prompting. Failed or stopped runs save partial datasets under a new filename.
 - Retry export protection: a retry replaces its previous dataset export only if the file still matches its saved size and SHA-256 hash; otherwise, it uses a new filename.
+
+#### Release tooling
+
+- A manually triggered workflow to prepare draft releases from the tagged changelog,
+  with GitHub-generated notes as a fallback.
+- A local script to backfill published release notes into the changelog.
 
 ### Changed
 
@@ -76,9 +82,10 @@ python tools/migrate_checkpoint.py \
 - Checkpoints are retained when a completed run has failed samples, allowing those slots to be retried after completion without regenerating successful samples.
 - Fixed resume discovery to use the configured checkpoint directory. Checkpoint choices occur before generating or saving topics.
 - Fixed custom-schema generation ignoring the configured temperature, including zero, on initial attempts and retries.
+
+**Full Changelog**: [v4.13.0...HEAD](https://github.com/nolabs-ai/deepfabric/compare/v4.13.0...HEAD)
+
 ## v4.13.0 and earlier
 
 Changelogs for [v4.13.0](https://github.com/nolabs-ai/deepfabric/releases/tag/v4.13.0)
 and [earlier releases](https://github.com/nolabs-ai/deepfabric/releases) are available on GitHub.
-
-[Unreleased]: https://github.com/nolabs-ai/deepfabric/tree/main
