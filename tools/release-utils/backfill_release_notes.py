@@ -1,4 +1,4 @@
-"""Preview a published release's missing changelog section; --write applies it."""
+"""Backfill a published release's missing changelog section."""
 
 from __future__ import annotations
 
@@ -106,7 +106,9 @@ def main() -> int:
     parser.add_argument("tag")
     parser.add_argument("--repo", required=True, help="Explicit OWNER/REPO, including for forks")
     parser.add_argument("--changelog", type=Path, default=Path("CHANGELOG.md"))
-    parser.add_argument("--write", action="store_true", help="Apply the previewed change locally")
+    parser.add_argument(
+        "--dry-run", action="store_true", help="Preview without changing the changelog"
+    )
     args = parser.parse_args()
     try:
         validate_repository(args.repo)
@@ -133,11 +135,11 @@ def main() -> int:
             ),
             end="",
         )
-        if args.write:
+        if args.dry_run:
+            print("Dry run; changelog unchanged.")
+        else:
             atomic_write(args.changelog, updated)
             print("Changelog updated locally. Review the diff before committing.")
-        else:
-            print("Preview only; rerun with --write to update the changelog.")
     except (ReleaseError, OSError, ValueError, TypeError) as exc:
         print(f"Backfill failed: {exc}", file=sys.stderr)
         return 1

@@ -369,7 +369,7 @@ def test_backfill_cli_preview_and_write(changelog, fake_github, monkeypatch, cap
     original = changelog.read_text()
     responses.append(details(isDraft=False))
     arguments = ["backfill", TAG, "--repo", REPO, "--changelog", str(changelog)]
-    monkeypatch.setattr(sys, "argv", arguments + (["--write"] if write else []))
+    monkeypatch.setattr(sys, "argv", arguments + ([] if write else ["--dry-run"]))
     assert backfill_cli.main() == 0
     assert len(calls) == 1 and calls[0][:2] == ["release", "view"]
     assert (changelog.read_text() != original) == write
@@ -390,7 +390,7 @@ def test_backfill_rejects_unpublished_or_invalid_release(
     responses.append(json.dumps(release))
     original = changelog.read_text()
     monkeypatch.setattr(
-        sys, "argv", ["backfill", TAG, "--repo", REPO, "--changelog", str(changelog), "--write"]
+        sys, "argv", ["backfill", TAG, "--repo", REPO, "--changelog", str(changelog)]
     )
     assert backfill_cli.main() == 1
     assert changelog.read_text() == original
@@ -467,7 +467,7 @@ def test_backfill_read_failure_does_not_write(changelog, fake_github, monkeypatc
     responses.append(subprocess.CalledProcessError(1, ["gh"], stderr="network error"))
     original = changelog.read_text()
     monkeypatch.setattr(
-        sys, "argv", ["backfill", TAG, "--repo", REPO, "--changelog", str(changelog), "--write"]
+        sys, "argv", ["backfill", TAG, "--repo", REPO, "--changelog", str(changelog)]
     )
     assert backfill_cli.main() == 1
     assert changelog.read_text() == original
@@ -500,7 +500,7 @@ def test_atomic_backfill_write_failure_preserves_original(changelog, fake_github
 
     monkeypatch.setattr(Path, "replace", fail_replace)
     monkeypatch.setattr(
-        sys, "argv", ["backfill", TAG, "--repo", REPO, "--changelog", str(changelog), "--write"]
+        sys, "argv", ["backfill", TAG, "--repo", REPO, "--changelog", str(changelog)]
     )
     assert backfill_cli.main() == 1
     assert changelog.read_bytes() == original
